@@ -1,4 +1,4 @@
-# Lab 7: Raft Consensus Algorithm in Python (gRPC)
+# Raft Consensus Algorithm with gRPC
 
 ## Overview
 This lab introduces the **Raft consensus algorithm** by implementing a simplified, fault-tolerant, distributed key-value store in Python using **gRPC**. Multiple server nodes coordinate to elect a single leader and replicate state changes across a cluster so that all nodes agree on the same key-value data even when individual nodes temporarily fail.
