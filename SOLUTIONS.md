@@ -1,4 +1,4 @@
-# Reference Solutions for exercises
+# Reference solutions for exercises
 
 ## Exercise 1: Atomic Increment (`INCR <key>`)
 1. Add `rpc IncrVal(KeyMessage) returns (SuccessValMessage);` to `raft.proto` and recompile with `grpc_tools.protoc`.
