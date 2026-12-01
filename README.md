@@ -63,7 +63,7 @@ This implementation decomposes Raft into four core mechanisms: **State Machine &
    * If `sum(self.votes) > len(SERVERS_INFO) // 2` (strict majority, e.g., 2 out of 3), the candidate becomes **Leader**, sets its timer interval to `0.050` seconds (`50ms`), and immediately sends heartbeats.
    * Otherwise, it reverts to **Follower** with a fresh random timeout.
 
-### 3. Log Replication & Commitment (`AppendEntries` RPC)
+### 3. Log Replication & Commit (`AppendEntries` RPC)
 1. **Log Structure:** Each log entry in `self.log` is a dictionary:
    ```python
    {"term": 1, "update": {"command": "set", "key": "x", "value": "10"}}
