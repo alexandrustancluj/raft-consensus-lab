@@ -1,71 +1,95 @@
-syntax = "proto3";
+syntax = "proto3"; // Specify Protocol Buffers v3 syntax
 
-service Service{
+// Define the gRPC service implemented by every Raft server node
+service Service {
+    // Election RPC: invoked by Candidates to gather votes from peers
     rpc RequestVote(RequestTermIdMessage) returns (TermResultMessage);
+
+    // Replication & Heartbeat RPC: invoked by Leaders to replicate log entries or send heartbeats
     rpc AppendEntries(AppendTermIdMessage) returns (TermResultMessage);
+
+    // Testing RPC: forces a node to sleep for N seconds to simulate a crash/partition
     rpc Suspend(PeriodMessage) returns (EmptyMessage);
+
+    // Client Discovery RPC: returns the ID and address of the current known Leader
     rpc GetLeader(EmptyMessage) returns (LeaderMessage);
+
+    // Client Write RPC: appends a key-value update to the Raft log
     rpc SetVal(KeyValMessage) returns (SuccessMessage);
+
+    // Client Read RPC: reads a committed key from the node's local state machine
     rpc GetVal(KeyMessage) returns (SuccessValMessage);
 }
 
-message KeyValMessage{
-    string key = 1;
-    string value = 2;
+// Message carrying a key-value pair for SetVal requests
+message KeyValMessage {
+    string key = 1;    // Database key name
+    string value = 2;  // Database value string
 }
 
-message SuccessMessage{
-    bool success = 1;
+// Generic boolean acknowledgement response
+message SuccessMessage {
+    bool success = 1;  // True if operation succeeded, False otherwise
 }
 
-message KeyMessage{
-    string key = 1;
+// Message carrying a single key for GetVal requests
+message KeyMessage {
+    string key = 1;    // Database key name to look up
 }
 
-message SuccessValMessage{
-    bool success = 1;
-    string value = 2;
+// Response message for GetVal queries
+message SuccessValMessage {
+    bool success = 1;  // True if key exists in local committed database
+    string value = 2;  // Value associated with key (or "None" if missing)
 }
 
-message RequestTermIdMessage{
-    int32 term = 1;
-    int32 id = 2;
-    int32 last_log_index = 3;
-    int32 last_log_term = 4;
+// Request arguments for RequestVote RPC
+message RequestTermIdMessage {
+    int32 term = 1;            // Candidate's current election term
+    int32 id = 2;              // Candidate's unique node ID
+    int32 last_log_index = 3;  // Index of candidate's highest log entry (for log completeness check)
+    int32 last_log_term = 4;   // Term of candidate's highest log entry (for log completeness check)
 }
 
-message Update{
-    string command = 1;
-    string key = 2;
-    string value = 3;
+// State machine command stored inside a log entry
+message Update {
+    string command = 1;  // Operation type (e.g., "set")
+    string key = 2;      // Target key
+    string value = 3;    // Target value
 }
 
-message Entry{
-    int32 term = 1;
-    Update update = 2;
+// Single Raft log entry combining the term it was created in and the state machine update
+message Entry {
+    int32 term = 1;      // Term when entry was received by the leader
+    Update update = 2;   // Command payload to apply to the key-value store
 }
 
-message AppendTermIdMessage{
-    int32 term = 1;
-    int32 id = 2;
-    int32 prev_log_index = 3;
-    int32 prev_log_term = 4;
-    repeated Entry entries = 5;
-    int32 leader_commit = 6;
+// Request arguments for AppendEntries RPC
+message AppendTermIdMessage {
+    int32 term = 1;              // Leader's current term
+    int32 id = 2;                // Leader's node ID (so followers can redirect clients)
+    int32 prev_log_index = 3;    // Index of log entry immediately preceding new entries
+    int32 prev_log_term = 4;     // Term of prev_log_index entry
+    repeated Entry entries = 5;  // Log entries to replicate (empty list when sending heartbeats)
+    int32 leader_commit = 6;     // Leader's current commitIndex
 }
 
-message TermResultMessage{
-    int32 term = 1;
-    bool result = 2;
+// Standard Raft response for RequestVote and AppendEntries
+message TermResultMessage {
+    int32 term = 1;    // Responder's currentTerm (for leader/candidate to step down if outdated)
+    bool result = 2;   // True if vote granted or AppendEntries consistency check passed
 }
 
-message PeriodMessage{
-    int32 period = 1;
+// Request argument for Suspend RPC
+message PeriodMessage {
+    int32 period = 1;  // Number of seconds the node should remain suspended
 }
 
-message EmptyMessage{}
+// Empty placeholder message for RPCs requiring no input or output fields
+message EmptyMessage {}
 
-message LeaderMessage{
-    int32 leader = 1;
-    string address = 2;
+// Response message for GetLeader RPC
+message LeaderMessage {
+    int32 leader = 1;    // Node ID of the current leader
+    string address = 2;  // "host:port" string of the current leader
 }
