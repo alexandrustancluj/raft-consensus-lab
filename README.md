@@ -5,7 +5,7 @@ This lab introduces the **Raft consensus algorithm** by implementing a simplifie
 
 ---
 
-## Theoretical Background & Consensus Properties
+## Theoretical Background
 
 In distributed systems, **consensus** requires multiple independent processes (servers) to agree on a single data value or sequence of operations. Once a decision is reached, it is final. Any fault-tolerant consensus protocol must satisfy four formal properties:
 
